@@ -56,7 +56,15 @@ export default function DetailScreen() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <HeaderButton icon="edit" label={t.editCounter} onPress={() => router.push(`/edit?id=${id}`)} />
+            <View style={styles.headerButtons}>
+              <HeaderButton
+                icon="pin"
+                filled={item.pinned}
+                label={item.pinned ? t.unpin : t.pin}
+                onPress={() => update({ ...item, pinned: !item.pinned || undefined })}
+              />
+              <HeaderButton icon="edit" label={t.editCounter} onPress={() => router.push(`/edit?id=${id}`)} />
+            </View>
           ),
         }}
       />
@@ -137,4 +145,5 @@ const styles = StyleSheet.create({
   breakdown: { fontSize: 14, fontWeight: '500', marginTop: 6, textAlign: 'center' },
   updateRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   missing: { padding: 24, fontSize: 16, textAlign: 'center' },
+  headerButtons: { flexDirection: 'row', alignItems: 'center', gap: 24 },
 });

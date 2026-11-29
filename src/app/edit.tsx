@@ -128,6 +128,8 @@ function CounterForm({ initial }: { initial: CounterItem | null }) {
       reminderTime: reminder === 'none' ? undefined : reminderTime,
       reminderDate: reminder === 'custom' ? reminderDate : undefined,
       reminderRepeat: reminder === 'custom' && reminderRepeat !== 'none' ? reminderRepeat : undefined,
+      // The form does not show the pin, so an edit keeps it.
+      pinned: initial?.pinned,
     };
     switch (type) {
       case 'days_left':

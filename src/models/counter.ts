@@ -22,6 +22,7 @@ interface BaseCounter {
   reminderTime?: string; // HH:mm, the time of the reminder
   reminderDate?: string; // YYYY-MM-DD, for the 'custom' reminder
   reminderRepeat?: ReminderRepeat; // for the 'custom' reminder; missing means 'none'
+  pinned?: boolean; // shown at the top of the home screen; missing means false
 }
 
 /** Days left until an event. */
@@ -83,6 +84,7 @@ export function toCounter(raw: unknown, now: string): CounterItem | undefined {
   if (typeof c.reminderTime === 'string') base.reminderTime = c.reminderTime;
   if (typeof c.reminderDate === 'string') base.reminderDate = c.reminderDate;
   if (REMINDER_REPEATS.includes(c.reminderRepeat as ReminderRepeat)) base.reminderRepeat = c.reminderRepeat as ReminderRepeat;
+  if (c.pinned === true) base.pinned = true;
   switch (type) {
     case 'days_left':
       return {

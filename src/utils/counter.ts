@@ -289,19 +289,25 @@ export function getYearProgress(now: string = today()): YearProgress {
   };
 }
 
-export type SectionKey = 'upcoming' | 'since' | 'goals' | 'past';
+export type SectionKey = 'pinned' | 'upcoming' | 'since' | 'goals' | 'past';
 
-/** Groups counters for the home screen. Upcoming events come first, the nearest on top. */
+/**
+ * Groups counters for the home screen. Pinned counters come first, in their saved order.
+ * Then upcoming events, the nearest on top. A pinned counter is only in the pinned section.
+ */
 export function groupCounters(
   items: CounterItem[],
   now: string = today(),
 ): { key: SectionKey; data: CounterItem[] }[] {
   const daysLeft = (i: CountdownCounter) => daysBetween(now, getEventWindow(i, now).target);
-  const countdowns = items.filter((i) => i.type === 'days_left');
+  const pinned = items.filter((i) => i.pinned);
+  const others = items.filter((i) => !i.pinned);
+  const countdowns = others.filter((i) => i.type === 'days_left');
   const sections: { key: SectionKey; data: CounterItem[] }[] = [
+    { key: 'pinned', data: pinned },
     { key: 'upcoming', data: countdowns.filter((i) => daysLeft(i) >= 0).sort((a, b) => daysLeft(a) - daysLeft(b)) },
-    { key: 'since', data: items.filter((i) => i.type === 'days_passed') },
-    { key: 'goals', data: items.filter((i) => i.type === 'goal_progress') },
+    { key: 'since', data: others.filter((i) => i.type === 'days_passed') },
+    { key: 'goals', data: others.filter((i) => i.type === 'goal_progress') },
     { key: 'past', data: countdowns.filter((i) => daysLeft(i) < 0).sort((a, b) => daysLeft(b) - daysLeft(a)) },
   ];
   return sections.filter((s) => s.data.length > 0);

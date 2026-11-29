@@ -39,12 +39,12 @@ It runs on Android and iOS. Built with React Native, Expo and Expo Router.
 - **Days since** — count days since a date, for habits. You can start again from today.
 - **Goal** — progress from a start value to a target value, for example weight 88 → 80.
 - **Reminders** (Android) — for a countdown: on the day, 1 day before or 1 week before. For all counters: on a date that you choose, once or every day, week or month. Each counter has its own reminder time. Tap the notification to open the counter.
-- Counters in groups: upcoming (nearest first), since, goals and past.
+- Counters in groups: pinned, upcoming (nearest first), since, goals and past. Pin a counter on its page to keep it at the top.
 - Details: weeks and days left, weekends left, days passed of the total.
 - Create and edit counters on the card itself: type the name in the card, tap the icon to change it,
   and choose one of 12 card colors under the card. The date, the repeat and the reminder are in one panel, with quick dates.
 - **From the calendar** — choose an event from the phone calendar, and Chas makes a countdown with its name and date.
-  Yearly and monthly events, for example birthdays, become repeating countdowns. Chas only reads the calendar. It never changes it.
+  Yearly and monthly events, for example birthdays, become repeating countdowns. Search the list by name. Chas only reads the calendar. It never changes it.
 - Swipe a counter on the home screen: to the right to edit it, to the left to delete it.
 - Android home screen widgets: the year, and one counter of your choice. Add them from Settings or from the home screen.
   Make a widget wide, and the text moves beside the ring or the number.
@@ -142,7 +142,7 @@ The web build has no reminders and no widgets. It uses the browser date and time
 ## Roadmap
 
 - Calendar view of all events.
-- Tags and pinned counters.
+- Tags.
 
 ## License
 

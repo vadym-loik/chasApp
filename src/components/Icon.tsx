@@ -1,6 +1,6 @@
 import Svg, { Path } from 'react-native-svg';
 
-// Line icons, paths from Feather Icons (MIT).
+// Line icons, paths from Feather Icons (MIT). The pin is from Lucide (ISC).
 const PATHS = {
   plus: 'M12 5v14M5 12h14',
   check: 'M20 6 9 17l-5-5',
@@ -19,6 +19,9 @@ const PATHS = {
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
   chevron: 'M9 18l6-6-6-6',
   bell: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0',
+  pin:
+    'M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76' +
+    'a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z',
   // A spider: the head, the body and 8 legs.
   spider:
     'M12 6.5a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6zM12 10.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z' +
@@ -28,9 +31,10 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 24, color }: { name: IconName; size?: number; color: string }) {
+/** A line icon. `filled` also fills the shape, for example to show that a pin is on. */
+export function Icon({ name, size = 24, color, filled }: { name: IconName; size?: number; color: string; filled?: boolean }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : 'none'} stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Path d={PATHS[name]} />
     </Svg>
   );

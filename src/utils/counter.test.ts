@@ -169,6 +169,18 @@ test('groupCounters sorts upcoming events by date', () => {
   );
 });
 
+test('groupCounters puts pinned counters first, in their saved order, and only there', () => {
+  const now = '2026-03-01';
+  const soon: CounterItem = { ...base, id: 'soon', targetDate: '2026-03-05' };
+  const later: CounterItem = { ...base, id: 'later', targetDate: '2026-06-01', pinned: true };
+  const habit: CounterItem = { ...since, id: 'habit' };
+  const weight: CounterItem = { ...goal, id: 'weight', pinned: true };
+  assert.deepEqual(
+    groupCounters([soon, weight, later, habit], now).map((s) => [s.key, s.data.map((i) => i.id)]),
+    [['pinned', ['weight', 'later']], ['upcoming', ['soon']], ['since', ['habit']]],
+  );
+});
+
 test('toCounter keeps valid counters and drops data that is not a counter', () => {
   const now = '2026-11-17';
   assert.deepEqual(toCounter(base, now), base);
@@ -194,6 +206,8 @@ test('toCounter repairs missing fields with the old defaults', () => {
   assert.equal(toCounter({ ...base, reminder: 'soon' }, now)?.reminder, undefined);
   assert.equal(toCounter({ ...base, reminderRepeat: 'weekly' }, now)?.reminderRepeat, 'weekly');
   assert.equal(toCounter({ ...base, reminderRepeat: 'hourly' }, now)?.reminderRepeat, undefined);
+  assert.equal(toCounter({ ...base, pinned: true }, now)?.pinned, true);
+  assert.equal(toCounter({ ...base, pinned: 'yes' }, now)?.pinned, undefined);
 });
 
 test('applyReminderHour copies the old reminder hour only to counters without their own time', () => {
