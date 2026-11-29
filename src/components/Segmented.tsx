@@ -21,7 +21,13 @@ export function Segmented<K extends string>({ options, selected, onSelect }: Pro
             accessibilityState={{ selected: active }}
             style={[styles.item, active && { backgroundColor: colors.surface }]}
           >
-            <Text style={[styles.text, { color: active ? colors.text : colors.muted }, active && comic.heading]}>{o.label}</Text>
+            {/* Three labels share one row. A limit on the system text size keeps a word from breaking. */}
+            <Text
+              maxFontSizeMultiplier={1.2}
+              style={[styles.text, { color: active ? colors.text : colors.muted }, active && comic.heading]}
+            >
+              {o.label}
+            </Text>
           </Pressable>
         );
       })}
@@ -31,6 +37,6 @@ export function Segmented<K extends string>({ options, selected, onSelect }: Pro
 
 const styles = StyleSheet.create({
   box: { flexDirection: 'row', borderRadius: 14, padding: 4 },
-  item: { flex: 1, paddingVertical: 10, borderRadius: 11, alignItems: 'center' },
-  text: { fontSize: 14, fontWeight: '600' },
+  item: { flex: 1, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  text: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
 });

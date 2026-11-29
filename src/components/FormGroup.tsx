@@ -34,9 +34,10 @@ export function FormRow({ icon, label, action, children }: RowProps) {
   const { colors } = useApp();
   return (
     <View style={styles.row}>
-      <View style={styles.header}>
+      {/* With large text, the action goes to the next line, so the label keeps its width. */}
+      <View style={[styles.header, styles.wrap]}>
         <Icon name={icon} size={20} color={colors.accent} />
-        <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+        <Text style={[styles.label, styles.rowLabel, { color: colors.text }]}>{label}</Text>
         {action}
       </View>
       {children}
@@ -66,4 +67,7 @@ const styles = StyleSheet.create({
   row: { paddingVertical: 14, gap: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 36 },
   label: { flex: 1, fontSize: 16, fontWeight: '600' },
+  wrap: { flexWrap: 'wrap' },
+  // A wide action moves to the next line instead of squeezing the label below this width.
+  rowLabel: { minWidth: 120 },
 });
