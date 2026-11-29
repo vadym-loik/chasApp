@@ -3,6 +3,7 @@ import 'dayjs/locale/fr.js';
 import 'dayjs/locale/uk.js';
 import type { CounterType, Reminder, ReminderRepeat, Repeat } from '../models/counter';
 import type { AccentKey, CardColorKey } from '../theme/colors';
+import type { WeekStart } from '../utils/dateGrid';
 
 export type Language = 'en' | 'uk' | 'fr';
 
@@ -33,10 +34,33 @@ function dateFormatter(locale: string, format: string) {
   return (value: string) => dayjs(value).locale(locale).format(format);
 }
 
+/** "December 2026", with a capital letter also in Ukrainian and French. */
+function monthFormatter(locale: string) {
+  return (value: string) => {
+    const text = dayjs(value).locale(locale).format('MMMM YYYY');
+    return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+  };
+}
+
+/** A short weekday name: 0 is Sunday. */
+function weekdayFormatter(locale: string) {
+  return (day: number) => dayjs().locale(locale).day(day).format('dd');
+}
+
 const en = {
   pickerLocale: 'en-US',
   formatDate: dateFormatter('en', 'MMMM D, YYYY'),
   cancel: 'Cancel',
+  ok: 'OK',
+  weekStart: 0 as WeekStart,
+  formatMonth: monthFormatter('en'),
+  weekday: weekdayFormatter('en'),
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  previousYear: 'Previous year',
+  nextYear: 'Next year',
+  hours: 'Hours',
+  minutes: 'Minutes',
   formatLongDay: dateFormatter('en', 'dddd, MMMM D, YYYY'),
   formatPercent: (n: number, digits: number) => `${n.toFixed(digits)}%`,
   days: (n: number) => `${n} ${enPlural(n, 'day', 'days')}`,
@@ -164,6 +188,16 @@ const uk: Strings = {
   pickerLocale: 'uk-UA',
   formatDate: dateFormatter('uk', 'D MMMM YYYY'),
   cancel: 'Скасувати',
+  ok: 'OK',
+  weekStart: 1,
+  formatMonth: monthFormatter('uk'),
+  weekday: weekdayFormatter('uk'),
+  previousMonth: 'Попередній місяць',
+  nextMonth: 'Наступний місяць',
+  previousYear: 'Попередній рік',
+  nextYear: 'Наступний рік',
+  hours: 'Години',
+  minutes: 'Хвилини',
   formatLongDay: dateFormatter('uk', 'dddd, D MMMM YYYY'),
   formatPercent: (n, digits) => `${n.toFixed(digits).replace('.', ',')}%`,
   days: (n) => `${n} ${ukPlural(n, ['день', 'дні', 'днів'])}`,
@@ -283,6 +317,16 @@ const fr: Strings = {
   pickerLocale: 'fr-FR',
   formatDate: dateFormatter('fr', 'D MMMM YYYY'),
   cancel: 'Annuler',
+  ok: 'OK',
+  weekStart: 1,
+  formatMonth: monthFormatter('fr'),
+  weekday: weekdayFormatter('fr'),
+  previousMonth: 'Mois précédent',
+  nextMonth: 'Mois suivant',
+  previousYear: 'Année précédente',
+  nextYear: 'Année suivante',
+  hours: 'Heures',
+  minutes: 'Minutes',
   formatLongDay: dateFormatter('fr', 'dddd D MMMM YYYY'),
   formatPercent: (n, digits) => `${n.toFixed(digits).replace('.', ',')}\u00A0%`,
   days: (n) => `${n} ${frPlural(n, 'jour', 'jours')}`,
