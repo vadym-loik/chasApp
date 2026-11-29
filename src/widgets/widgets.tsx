@@ -129,6 +129,8 @@ export function CounterWidget({ item, colors, t, width, height, background, link
       style={{ fontSize: wide ? 14 : 12, color: c(colors.muted), marginTop: wide ? 4 : 0 }}
     />
   );
+  // The widget library reads `flex` as a whole number, so 0.98 becomes 0. Use percents instead.
+  const percent = Math.round((stats.progress ?? 0) * 100);
   const progress =
     stats.progress !== undefined ? (
       <FlexWidget
@@ -141,8 +143,8 @@ export function CounterWidget({ item, colors, t, width, height, background, link
           marginTop: wide ? 12 : 0,
         }}
       >
-        <FlexWidget style={{ flex: Math.max(stats.progress, 0.001), height: 6, borderRadius: 3, backgroundColor: c(colors.accent) }} />
-        <FlexWidget style={{ flex: Math.max(1 - stats.progress, 0.001), height: 6 }} />
+        <FlexWidget style={{ flex: percent, height: 6, borderRadius: 3, backgroundColor: c(colors.accent) }} />
+        <FlexWidget style={{ flex: 100 - percent, height: 6 }} />
       </FlexWidget>
     ) : (
       <FlexWidget style={{ height: 6 }} />
