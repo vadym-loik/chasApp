@@ -19,7 +19,7 @@ import { pinWidget, WIDGET_NAMES, widgetsAvailable } from '../widgets';
 const DONATE_URL = 'https://buymeacoffee.com/vadymloik';
 
 export default function SettingsScreen() {
-  const { colors, comic, spider, settings, setSettings, t } = useApp();
+  const { colors, comic, spider, settings, setSettings, stringsFor, t } = useApp();
   const insets = useSafeAreaInsets();
 
   async function exportCounters() {
@@ -50,7 +50,9 @@ export default function SettingsScreen() {
         try {
           await importCounters(counters);
           if (imported) setSettings(imported);
-          Alert.alert(t.backup, t.importDone(count));
+          // The imported settings can change the language. The message uses the new one.
+          const done = imported ? stringsFor(imported.language) : t;
+          Alert.alert(done.backup, done.importDone(count));
         } catch (error) {
           console.warn('Backup import failed', error);
           Alert.alert(t.backup, t.importFailed);

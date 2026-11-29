@@ -8,7 +8,7 @@ import { ProgressRing } from './ProgressRing';
 export function YearCard({ now }: { now: string }) {
   const { colors, comic, spider, t } = useApp();
   const year = getYearProgress(now);
-  // Two numbers side by side, so the text fills the card.
+  // Two numbers side by side, so the text fills the card. With large text, they go one under the other.
   const stats = [
     { value: year.daysLeft, label: t.daysLeft(year.daysLeft) },
     { value: year.weekendsLeft, label: t.weekendsLeft(year.weekendsLeft) },
@@ -42,8 +42,9 @@ const styles = StyleSheet.create({
   percent: { fontSize: 19, fontWeight: '800', fontVariant: ['tabular-nums'] },
   info: { flex: 1 },
   title: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
-  stats: { flexDirection: 'row', gap: 12, marginTop: 2 },
-  stat: { flex: 1 },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4, marginTop: 2 },
+  // Below this width a word like "weekends" breaks in the middle, so the second number moves down.
+  stat: { flex: 1, minWidth: 90 },
   value: { fontSize: 34, fontWeight: '800', fontVariant: ['tabular-nums'] },
   label: { fontSize: 14, fontWeight: '500' },
   meta: { fontSize: 13, marginTop: 8 },

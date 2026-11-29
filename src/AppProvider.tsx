@@ -18,6 +18,8 @@ interface AppContextValue {
   comic: ComicStyles;
   language: Language;
   t: Strings;
+  /** The texts for a language setting, for example from a backup, before the app uses it. */
+  stringsFor: (language: Settings['language']) => Strings;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -58,6 +60,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       comic: spider ? getComicStyles(scheme) : NO_COMIC,
       language,
       t: STRINGS[language],
+      stringsFor: (choice) => STRINGS[resolveLanguage(choice, deviceLanguage)],
     };
   }, [settings, systemScheme, deviceLanguage]);
 
