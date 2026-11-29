@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   countWeekends, getCounterBreakdown, getCounterDetails, getCounterStats, getEventWindow, getNextReminder, getNextReminders, getReminderOptions,
-  getYearProgress, groupCounters, isValidDate, isValidTime, parseNumber,
+  getYearProgress, groupCounters, hasNextCustomReminder, isValidDate, isValidTime, parseNumber, planReminders,
 } from './counter.ts';
 import { resolveLanguage, STRINGS, ukPlural } from '../i18n/strings.ts';
 import {
@@ -192,6 +192,8 @@ test('toCounter repairs missing fields with the old defaults', () => {
   assert.equal((toCounter({ ...goal, currentValue: undefined }, now) as GoalCounter).currentValue, 88);
   assert.equal(toCounter({ ...base, emoji: undefined, reminder: 'soon' }, now)?.emoji, '✈️');
   assert.equal(toCounter({ ...base, reminder: 'soon' }, now)?.reminder, undefined);
+  assert.equal(toCounter({ ...base, reminderRepeat: 'weekly' }, now)?.reminderRepeat, 'weekly');
+  assert.equal(toCounter({ ...base, reminderRepeat: 'hourly' }, now)?.reminderRepeat, undefined);
 });
 
 test('applyReminderHour copies the old reminder hour only to counters without their own time', () => {
@@ -272,6 +274,57 @@ test('a custom reminder works for all counter types, once', () => {
   assert.equal(getNextReminder({ ...goalReminder, reminderDate: '2026-11-17', reminderTime: '11:59' }, en, now), undefined);
   // A repeating countdown ignores a custom date.
   assert.equal(getNextReminder({ ...base, ...custom, targetDate: '2026-11-27', repeat: 'yearly' }, en, now), undefined);
+});
+
+test('a repeating custom reminder comes again after its first date', () => {
+  const now = new Date(2026, 10, 17, 12); // Tuesday
+  const weekly = {
+    ...since, startDate: '2026-11-01', reminder: 'custom' as const, reminderDate: '2026-11-03', reminderTime: '09:00',
+    reminderRepeat: 'weekly' as const,
+  };
+  // The first date has passed, but the reminder comes each Tuesday. Today at 9:00 has passed, so next week.
+  assert.deepEqual(getNextReminder(weekly, en, now), { date: new Date(2026, 10, 24, 9), body: '23 days passed' });
+  assert.deepEqual(getNextReminder({ ...weekly, reminderTime: '18:00' }, en, now)?.date, new Date(2026, 10, 17, 18));
+  // Daily: tomorrow, because today at 9:00 has passed.
+  assert.deepEqual(getNextReminder({ ...weekly, reminderRepeat: 'daily' }, en, now)?.date, new Date(2026, 10, 18, 9));
+  // A first date in the future comes first.
+  assert.deepEqual(getNextReminder({ ...weekly, reminderDate: '2026-12-01' }, en, now)?.date, new Date(2026, 11, 1, 9));
+  // Monthly from the 31st stays on the last day of short months.
+  const monthly = { ...goal, reminder: 'custom' as const, reminderDate: '2026-01-31', reminderRepeat: 'monthly' as const };
+  assert.deepEqual(
+    getNextReminders(monthly, en, 3, now).map((r) => r.date),
+    [new Date(2026, 10, 30, 9), new Date(2026, 11, 31, 9), new Date(2027, 0, 31, 9)],
+  );
+  // Each reminder has the text of its own day.
+  assert.deepEqual(
+    getNextReminders(weekly, en, 2, now).map((r) => r.body),
+    ['23 days passed', '30 days passed'],
+  );
+});
+
+test('hasNextCustomReminder', () => {
+  const now = new Date(2026, 10, 17, 12);
+  const passed = { reminderDate: '2026-11-17', reminderTime: '11:59' };
+  assert.equal(hasNextCustomReminder(passed, now), false);
+  assert.equal(hasNextCustomReminder({ ...passed, reminderRepeat: 'daily' }, now), true);
+  assert.equal(hasNextCustomReminder({ ...passed, reminderTime: '12:01' }, now), true);
+  assert.equal(hasNextCustomReminder({ reminderRepeat: 'daily' }, now), false);
+});
+
+test('planReminders limits reminders for each counter and in total, nearest first', () => {
+  const now = new Date(2026, 10, 17, 12);
+  const custom = { reminder: 'custom' as const, reminderTime: '09:00' };
+  const daily: CounterItem = { ...since, ...custom, id: 'daily', reminderDate: '2026-11-18', reminderRepeat: 'daily' };
+  const once: CounterItem = { ...goal, ...custom, id: 'once', reminderDate: '2026-11-20', reminderTime: '08:00' };
+  const plan = planReminders([daily, once], en, 30, 400, now);
+  assert.equal(plan.length, 31);
+  assert.deepEqual(plan.slice(0, 4).map((p) => `${p.item.id}:${p.index}`), ['daily:0', 'daily:1', 'once:0', 'daily:2']);
+  // With a small total, the nearest dates win.
+  assert.deepEqual(planReminders([daily, once], en, 30, 3, now).map((p) => `${p.item.id}:${p.index}`), [
+    'daily:0',
+    'daily:1',
+    'once:0',
+  ]);
 });
 
 test('getReminderOptions', () => {

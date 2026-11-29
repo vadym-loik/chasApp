@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import 'dayjs/locale/fr.js';
 import 'dayjs/locale/uk.js';
-import type { CounterType, Reminder, Repeat } from '../models/counter';
+import type { CounterType, Reminder, ReminderRepeat, Repeat } from '../models/counter';
 import type { AccentKey, CardColorKey } from '../theme/colors';
 
 export type Language = 'en' | 'uk' | 'fr';
@@ -55,6 +55,9 @@ const en = {
   } as Record<Reminder, string>,
   reminderDate: 'Reminder date',
   reminderTime: 'Reminder time',
+  reminderRepeats: {
+    none: 'Once', daily: 'Every day', weekly: 'Every week', monthly: 'Every month',
+  } as Record<ReminderRepeat, string>,
   formatTime: (time: string) => {
     const [h, m] = time.split(':').map(Number);
     return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
@@ -172,6 +175,7 @@ const uk: Strings = {
   reminders: { none: 'Вимкнено', on_day: 'У день події', day_before: 'За 1 день', week_before: 'За 1 тиждень', custom: 'Вибрати дату' },
   reminderDate: 'Дата нагадування',
   reminderTime: 'Час нагадування',
+  reminderRepeats: { none: 'Один раз', daily: 'Щодня', weekly: 'Щотижня', monthly: 'Щомісяця' },
   formatTime: (time) => time,
   goalReminder: 'Час оновити ваш прогрес.',
   errorReminderPast: 'Виберіть дату і час нагадування в майбутньому.',
@@ -287,6 +291,7 @@ const fr: Strings = {
   },
   reminderDate: 'Date du rappel',
   reminderTime: 'Heure du rappel',
+  reminderRepeats: { none: 'Une fois', daily: 'Chaque jour', weekly: 'Chaque semaine', monthly: 'Chaque mois' },
   formatTime: (time) => time,
   goalReminder: 'C’est le moment de mettre à jour vos progrès.',
   errorReminderPast: 'Choisissez une date et une heure de rappel dans le futur.',

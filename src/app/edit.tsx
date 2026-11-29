@@ -12,15 +12,15 @@ import { Field } from '../components/Field';
 import { FormGroup, FormRow } from '../components/FormGroup';
 import { Segmented } from '../components/Segmented';
 import {
-  COUNTER_TYPE_EMOJI, COUNTER_TYPE_KEYS, DEFAULT_REMINDER_TIME, REPEATS, type CounterItem, type CounterType, type NewCounter,
-  type Reminder, type Repeat,
+  COUNTER_TYPE_EMOJI, COUNTER_TYPE_KEYS, DEFAULT_REMINDER_TIME, REMINDER_REPEATS, REPEATS, type CounterItem, type CounterType,
+  type NewCounter, type Reminder, type ReminderRepeat, type Repeat,
 } from '../models/counter';
 import { calendarAvailable, requestCalendarAccess } from '../services/calendar';
 import { remindersAvailable, requestReminderPermission } from '../services/reminders';
 import { addCounter, getCounter, updateCounter } from '../services/storage';
 import { CARD_COLOR_KEYS } from '../theme/colors';
 import type { CalendarEventOption } from '../utils/calendar';
-import { addDays, getReminderOptions, isFutureCustomReminder, parseNumber, today } from '../utils/counter';
+import { addDays, getReminderOptions, hasNextCustomReminder, parseNumber, today } from '../utils/counter';
 
 /** Creates a counter, or edits one when the route has an `id` param. */
 export default function EditScreen() {
@@ -61,12 +61,13 @@ function CounterForm({ initial }: { initial: CounterItem | null }) {
   const [color, setColor] = useState(initial?.color ?? CARD_COLOR_KEYS[0]);
   const [targetDate, setTargetDate] = useState(countdown?.targetDate ?? addDays(today(), 1, 'month'));
   const [repeat, setRepeat] = useState<Repeat>(countdown?.repeat ?? 'none');
-  // A custom reminder that has passed is off: the user must choose a new date.
+  // A one-time custom reminder that has passed is off: the user must choose a new date.
   const [reminder, setReminder] = useState<Reminder>(
-    initial?.reminder === 'custom' && !isFutureCustomReminder(initial) ? 'none' : (initial?.reminder ?? 'none'),
+    initial?.reminder === 'custom' && !hasNextCustomReminder(initial) ? 'none' : (initial?.reminder ?? 'none'),
   );
   const [reminderTime, setReminderTime] = useState(initial?.reminderTime ?? DEFAULT_REMINDER_TIME);
   const [reminderDate, setReminderDate] = useState(initial?.reminderDate ?? addDays(today(), 1));
+  const [reminderRepeat, setReminderRepeat] = useState<ReminderRepeat>(initial?.reminderRepeat ?? 'none');
   const [startDate, setStartDate] = useState(since?.startDate ?? today());
   const [initialValue, setInitialValue] = useState(optionalText(goal?.initialValue));
   const [currentValue, setCurrentValue] = useState(optionalText(goal?.currentValue));
@@ -126,6 +127,7 @@ function CounterForm({ initial }: { initial: CounterItem | null }) {
       reminder,
       reminderTime: reminder === 'none' ? undefined : reminderTime,
       reminderDate: reminder === 'custom' ? reminderDate : undefined,
+      reminderRepeat: reminder === 'custom' && reminderRepeat !== 'none' ? reminderRepeat : undefined,
     };
     switch (type) {
       case 'days_left':
@@ -144,7 +146,7 @@ function CounterForm({ initial }: { initial: CounterItem | null }) {
   /** The error text for the form, or '' if the user can save it. */
   function validate(item: NewCounter): string {
     if (!item.title) return t.errorName;
-    if (item.reminder === 'custom' && !isFutureCustomReminder(item)) return t.errorReminderPast;
+    if (item.reminder === 'custom' && !hasNextCustomReminder(item)) return t.errorReminderPast;
     if (item.type !== 'goal_progress') return '';
     if (parseNumber(initialValue) === undefined || parseNumber(targetValue) === undefined) return t.errorValues;
     if (item.initialValue === item.targetValue) return t.errorSameValues;
@@ -189,6 +191,16 @@ function CounterForm({ initial }: { initial: CounterItem | null }) {
           {reminder === 'custom' && <DateField label={t.reminderDate} value={reminderDate} onChange={setReminderDate} />}
           <DateField label={t.reminderTime} value={reminderTime} onChange={setReminderTime} mode="time" />
         </View>
+      )}
+      {reminder === 'custom' && (
+        <Chips
+          options={REMINDER_REPEATS.map((key) => ({
+            key,
+            label: t.reminderRepeats[key],
+            active: key === reminderRepeat,
+            onPress: () => setReminderRepeat(key),
+          }))}
+        />
       )}
     </FormRow>
   );

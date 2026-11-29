@@ -5,15 +5,17 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { getStrings } from '../i18n/deviceStrings';
 import type { Strings } from '../i18n/strings';
-import { getNextReminders } from '../utils/counter';
+import { planReminders } from '../utils/counter';
 import { getCounters, getSettings, migrateReminderHour } from './storage';
 
 // Reminders are for Android only for now.
 export const remindersAvailable = Platform.OS === 'android';
 
 const CHANNEL_ID = 'reminders';
-// Reminders scheduled ahead for each repeating countdown. Android allows 500 alarms for each app.
-const REMINDERS_AHEAD = 3;
+// Reminders scheduled ahead for each repeating counter, so they still come when the user does not open the app for a while.
+const REMINDERS_PER_COUNTER = 30;
+// Android allows about 500 alarms for each app. Keep a margin.
+const MAX_REMINDERS = 400;
 
 if (remindersAvailable) {
   // Show reminders also when the app is open.
@@ -44,7 +46,7 @@ export async function requestReminderPermission(t: Strings): Promise<boolean> {
 }
 
 /**
- * Schedules the next reminder of each countdown again, with the saved settings.
+ * Schedules the next reminders of all counters again, with the saved settings.
  * Call it after counters or settings change, and when the app starts (repeating events move to the next dates).
  */
 async function syncReminders(): Promise<void> {
@@ -54,18 +56,16 @@ async function syncReminders(): Promise<void> {
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!(await Notifications.getPermissionsAsync()).granted) return;
   await createChannel(t);
-  for (const item of items) {
-    for (const [index, reminder] of getNextReminders(item, t, REMINDERS_AHEAD).entries()) {
-      await Notifications.scheduleNotificationAsync({
-        identifier: `${item.id}:${index}`,
-        content: {
-          title: `${item.emoji} ${item.title}`,
-          body: reminder.body,
-          data: { url: `/${item.id}` },
-        },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date, channelId: CHANNEL_ID },
-      });
-    }
+  for (const { item, index, date, body } of planReminders(items, t, REMINDERS_PER_COUNTER, MAX_REMINDERS)) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: `${item.id}:${index}`,
+      content: {
+        title: `${item.emoji} ${item.title}`,
+        body,
+        data: { url: `/${item.id}` },
+      },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL_ID },
+    });
   }
 }
 

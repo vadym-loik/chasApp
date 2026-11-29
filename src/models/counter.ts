@@ -9,6 +9,9 @@ export type DaysBeforeReminder = keyof typeof REMINDER_DAYS;
 export type Reminder = 'none' | DaysBeforeReminder | 'custom';
 export const REMINDERS: Reminder[] = ['none', 'on_day', 'day_before', 'week_before', 'custom'];
 export const DEFAULT_REMINDER_TIME = '09:00';
+/** How often a 'custom' reminder comes again after its first date. */
+export type ReminderRepeat = 'none' | 'daily' | 'weekly' | 'monthly';
+export const REMINDER_REPEATS: ReminderRepeat[] = ['none', 'daily', 'weekly', 'monthly'];
 
 interface BaseCounter {
   id: string;
@@ -18,6 +21,7 @@ interface BaseCounter {
   reminder?: Reminder;
   reminderTime?: string; // HH:mm, the time of the reminder
   reminderDate?: string; // YYYY-MM-DD, for the 'custom' reminder
+  reminderRepeat?: ReminderRepeat; // for the 'custom' reminder; missing means 'none'
 }
 
 /** Days left until an event. */
@@ -78,6 +82,7 @@ export function toCounter(raw: unknown, now: string): CounterItem | undefined {
   if (REMINDERS.includes(c.reminder as Reminder)) base.reminder = c.reminder as Reminder;
   if (typeof c.reminderTime === 'string') base.reminderTime = c.reminderTime;
   if (typeof c.reminderDate === 'string') base.reminderDate = c.reminderDate;
+  if (REMINDER_REPEATS.includes(c.reminderRepeat as ReminderRepeat)) base.reminderRepeat = c.reminderRepeat as ReminderRepeat;
   switch (type) {
     case 'days_left':
       return {

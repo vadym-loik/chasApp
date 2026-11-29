@@ -38,7 +38,7 @@ It runs on Android and iOS. Built with React Native, Expo and Expo Router.
 - **Countdown** — days left until a date, with a progress bar. It can repeat every month or every year (birthdays, bills).
 - **Days since** — count days since a date, for habits. You can start again from today.
 - **Goal** — progress from a start value to a target value, for example weight 88 → 80.
-- **Reminders** (Android) — for a countdown: on the day, 1 day before or 1 week before. For all counters: on a date that you choose. Each counter has its own reminder time. Tap the notification to open the counter.
+- **Reminders** (Android) — for a countdown: on the day, 1 day before or 1 week before. For all counters: on a date that you choose, once or every day, week or month. Each counter has its own reminder time. Tap the notification to open the counter.
 - Counters in groups: upcoming (nearest first), since, goals and past.
 - Details: weeks and days left, weekends left, days passed of the total.
 - Create and edit counters on the card itself: type the name in the card, tap the icon to change it,
@@ -141,7 +141,6 @@ The web build has no reminders and no widgets. It uses the browser date and time
 
 ## Roadmap
 
-- Repeating reminders, for example each week to update a goal.
 - Calendar view of all events.
 - Tags and pinned counters.
 

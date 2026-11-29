@@ -86,9 +86,29 @@ export function getReminderOptions(type: CounterType, repeat: Repeat = 'none'): 
   return repeat === 'none' ? REMINDERS : REMINDERS.filter((r) => r !== 'custom');
 }
 
-/** True if the custom reminder of the item is set and still in the future. */
-export function isFutureCustomReminder(item: Pick<CounterItem, 'reminderDate' | 'reminderTime'>, now: Date = new Date()): boolean {
-  return !!item.reminderDate && reminderAt(item.reminderDate, item.reminderTime ?? DEFAULT_REMINDER_TIME) > now;
+const REMINDER_REPEAT_UNIT = { daily: 'day', weekly: 'week', monthly: 'month' } as const;
+
+type CustomReminder = Pick<CounterItem, 'reminderDate' | 'reminderTime' | 'reminderRepeat'>;
+
+/**
+ * The first day of the custom reminder after `now`, or `undefined` if there is none.
+ * A one-time reminder has only its date. A repeating one starts on its date and comes each day, week or month.
+ */
+function nextCustomReminderDay(item: CustomReminder, now: Date): string | undefined {
+  const { reminderDate: start, reminderTime: time = DEFAULT_REMINDER_TIME, reminderRepeat: repeat = 'none' } = item;
+  if (!start) return undefined;
+  if (repeat === 'none') return reminderAt(start, time) > now ? start : undefined;
+  const unit = REMINDER_REPEAT_UNIT[repeat];
+  // Count from the first date each time, so "the 31st" stays on the last day of short months.
+  const nth = (k: number) => addDays(start, k, unit);
+  let k = Math.max(0, dayjs(now).diff(start, unit) - 1);
+  while (reminderAt(nth(k), time) <= now) k++;
+  return nth(k);
+}
+
+/** True if the custom reminder of the item has a date in the future. */
+export function hasNextCustomReminder(item: CustomReminder, now: Date = new Date()): boolean {
+  return nextCustomReminderDay(item, now) !== undefined;
 }
 
 /** The text of a reminder on `day`: "In 7 days", "12 days passed", "Time to update your progress." */
@@ -116,8 +136,8 @@ export function getNextReminder(
   const time = item.reminderTime ?? DEFAULT_REMINDER_TIME;
 
   if (reminder === 'custom') {
-    if (!item.reminderDate || !isFutureCustomReminder(item, now)) return undefined;
-    return { date: reminderAt(item.reminderDate, time), body: reminderBody(item, t, item.reminderDate) };
+    const day = nextCustomReminderDay(item, now);
+    return day ? { date: reminderAt(day, time), body: reminderBody(item, t, day) } : undefined;
   }
   // getReminderOptions() allows reminders before the event only for countdowns.
   if (item.type !== 'days_left') return undefined;
@@ -132,7 +152,7 @@ export function getNextReminder(
 }
 
 /**
- * The next `count` reminders of a counter. Only a repeating countdown has more than one.
+ * The next `count` reminders of a counter. A repeating countdown and a repeating custom reminder have more than one.
  * The app schedules some dates ahead, so reminders still come when the user does not open the app for a while.
  */
 export function getNextReminders(
@@ -150,6 +170,30 @@ export function getNextReminders(
     after = next.date;
   }
   return reminders;
+}
+
+export interface PlannedReminder {
+  item: CounterItem;
+  index: number; // the place of the reminder among the reminders of its counter, from 0
+  date: Date;
+  body: string;
+}
+
+/**
+ * The reminders to schedule: up to `perCounter` for each counter, and up to `max` in total.
+ * When there are too many, the nearest dates win. The app plans again at each start, so the far dates come later.
+ */
+export function planReminders(
+  items: CounterItem[],
+  t: Strings,
+  perCounter: number,
+  max: number,
+  now: Date = new Date(),
+): PlannedReminder[] {
+  return items
+    .flatMap((item) => getNextReminders(item, t, perCounter, now).map((r, index) => ({ item, index, ...r })))
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
+    .slice(0, max);
 }
 
 export function getCounterStats(item: CounterItem, t: Strings, now: string = today()): CounterStats {
