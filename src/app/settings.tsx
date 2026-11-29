@@ -32,21 +32,24 @@ export default function SettingsScreen() {
   }
 
   async function importFromFile() {
-    let items;
+    let backup;
     try {
-      items = await pickBackup();
+      backup = await pickBackup();
     } catch (error) {
       console.warn('Backup import failed', error);
       Alert.alert(t.backup, t.importInvalid);
       return;
     }
-    if (!items) return;
-    const count = items.length;
+    if (!backup) return;
+    const { counters, settings: imported } = backup;
+    const count = counters.length;
+    const message = imported ? `${t.importMessage} ${t.importSettingsMessage}` : t.importMessage;
     confirm(
-      { title: t.importTitle(count), message: t.importMessage, action: t.importAction, cancel: t.cancel },
+      { title: t.importTitle(count), message, action: t.importAction, cancel: t.cancel },
       async () => {
         try {
-          await importCounters(items);
+          await importCounters(counters);
+          if (imported) setSettings(imported);
           Alert.alert(t.backup, t.importDone(count));
         } catch (error) {
           console.warn('Backup import failed', error);

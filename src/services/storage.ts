@@ -4,7 +4,6 @@ import { applyReminderHour, toCounter, type CounterItem, type NewCounter } from 
 import { sanitizeSettings, type Settings } from '../models/settings';
 import { today } from '../utils/counter';
 import { updateWidgets } from '../widgets';
-import { updateReminders } from './reminders';
 
 const COUNTERS_KEY = 'counters:v1';
 const SETTINGS_KEY = 'settings:v1';
@@ -23,6 +22,24 @@ async function readJSON(key: string): Promise<unknown> {
 
 async function writeJSON(key: string, value: unknown): Promise<void> {
   await AsyncStorage.setItem(key, JSON.stringify(value));
+}
+
+type Listener = () => void;
+const listeners = new Set<Listener>();
+
+/**
+ * Calls `listener` after each change of the counters or the settings. Returns a function that removes it.
+ * Reminders use it. They read the storage, so the storage must not import them (a require cycle).
+ */
+export function onDataChange(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+// Widgets and reminders show counters and use the settings, so they must update after each change.
+function dataChanged(): void {
+  updateWidgets();
+  listeners.forEach((listener) => listener());
 }
 
 let writes: Promise<unknown> = Promise.resolve();
@@ -48,11 +65,9 @@ export async function getCounter(id: string): Promise<CounterItem | undefined> {
   return (await getCounters()).find((c) => c.id === id);
 }
 
-// Widgets and reminders show counters and use the settings, so they must update after each change.
 async function saveCounters(items: CounterItem[]): Promise<void> {
   await writeJSON(COUNTERS_KEY, items);
-  updateWidgets();
-  updateReminders();
+  dataChanged();
 }
 
 export function addCounter(item: NewCounter): Promise<CounterItem> {
@@ -101,8 +116,7 @@ export async function getSettings(): Promise<Settings> {
 export function saveSettings(settings: Settings): Promise<void> {
   return queued(async () => {
     await writeJSON(SETTINGS_KEY, settings);
-    updateWidgets();
-    updateReminders();
+    dataChanged();
   });
 }
 

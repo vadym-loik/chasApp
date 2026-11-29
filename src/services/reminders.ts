@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import { getStrings } from '../i18n/deviceStrings';
 import type { Strings } from '../i18n/strings';
 import { planReminders } from '../utils/counter';
-import { getCounters, getSettings, migrateReminderHour } from './storage';
+import { getCounters, getSettings, migrateReminderHour, onDataChange } from './storage';
 
 // Reminders are for Android only for now.
 export const remindersAvailable = Platform.OS === 'android';
@@ -69,11 +69,15 @@ async function syncReminders(): Promise<void> {
   }
 }
 
-/** Syncs reminders when the app starts, and opens the counter when the user taps its reminder. */
+/**
+ * Syncs reminders when the app starts and after each change of the counters or the settings.
+ * Opens the counter when the user taps its reminder.
+ */
 export function useReminders(): void {
   useEffect(() => {
     if (!remindersAvailable) return;
     migrateReminderHour().finally(updateReminders);
+    const stopSync = onDataChange(updateReminders);
 
     function open(notification: Notifications.Notification) {
       const url = notification.request.content.data?.url;
@@ -85,7 +89,10 @@ export function useReminders(): void {
     const last = Notifications.getLastNotificationResponse();
     if (last?.notification) open(last.notification);
     const subscription = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification));
-    return () => subscription.remove();
+    return () => {
+      stopSync();
+      subscription.remove();
+    };
   }, []);
 }
 

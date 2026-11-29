@@ -1,25 +1,34 @@
 import { toCounter, type CounterItem } from './counter.ts';
+import { sanitizeSettings, type Settings } from './settings.ts';
 
 const BACKUP_APP = 'chas';
 // Increase it when the file format changes, so a newer app can read old files.
-const BACKUP_VERSION = 1;
+// 1: counters. 2: counters and settings.
+const BACKUP_VERSION = 2;
 
-/** The text of a backup file. `now` is today, as YYYY-MM-DD. */
-export function makeBackup(items: CounterItem[], now: string): string {
-  return JSON.stringify({ app: BACKUP_APP, version: BACKUP_VERSION, date: now, counters: items }, null, 2);
+export interface Backup {
+  counters: CounterItem[];
+  settings?: Settings; // missing in files of version 1
 }
 
-/** The counters in a backup file. `undefined` if the text is not a Chas backup. */
-export function readBackup(text: string, now: string): CounterItem[] | undefined {
+/** The text of a backup file. `now` is today, as YYYY-MM-DD. */
+export function makeBackup(items: CounterItem[], settings: Settings, now: string): string {
+  return JSON.stringify({ app: BACKUP_APP, version: BACKUP_VERSION, date: now, counters: items, settings }, null, 2);
+}
+
+/** The counters and the settings in a backup file. `undefined` if the text is not a Chas backup. */
+export function readBackup(text: string, now: string): Backup | undefined {
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
     return undefined;
   }
-  const backup = data as { app?: unknown; counters?: unknown } | null;
+  const backup = data as { app?: unknown; counters?: unknown; settings?: unknown } | null;
   if (backup?.app !== BACKUP_APP || !Array.isArray(backup.counters)) return undefined;
-  return backup.counters.map((raw) => toCounter(raw, now)).filter((c) => c !== undefined);
+  const counters = backup.counters.map((raw) => toCounter(raw, now)).filter((c) => c !== undefined);
+  // Damaged settings values get the defaults, like the saved settings in the app.
+  return backup.settings ? { counters, settings: sanitizeSettings(backup.settings) } : { counters };
 }
 
 /**
