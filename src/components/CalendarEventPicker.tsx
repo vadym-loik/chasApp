@@ -1,21 +1,22 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../AppProvider';
 import { getUpcomingEvents } from '../services/calendar';
-import type { CalendarEventOption } from '../utils/calendar';
+import { searchEvents, type CalendarEventOption } from '../utils/calendar';
 
 interface Props {
   onSelect: (event: CalendarEventOption) => void;
   onClose: () => void;
 }
 
-/** A full screen list of the next calendar events. It loads the events when it opens. */
+/** A full screen list of the next calendar events, with a search field. It loads the events when it opens. */
 export function CalendarEventPicker({ onSelect, onClose }: Props) {
-  const { colors, t } = useApp();
+  const { colors, comic, t } = useApp();
   const insets = useSafeAreaInsets();
   const [events, setEvents] = useState<CalendarEventOption[]>();
   const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -30,9 +31,11 @@ export function CalendarEventPicker({ onSelect, onClose }: Props) {
     };
   }, []);
 
+  const found = events && searchEvents(events, query);
   let message = '';
   if (failed) message = t.calendarFailed;
   else if (events?.length === 0) message = t.calendarEmpty;
+  else if (found?.length === 0) message = t.calendarNoMatch;
 
   return (
     <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -43,11 +46,25 @@ export function CalendarEventPicker({ onSelect, onClose }: Props) {
             <Text style={[styles.cancel, { color: colors.accent }]}>{t.cancel}</Text>
           </Pressable>
         </View>
+        {!!events?.length && (
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t.calendarSearch}
+            placeholderTextColor={colors.muted}
+            selectionColor={colors.accent}
+            accessibilityLabel={t.calendarSearch}
+            autoCorrect={false}
+            clearButtonMode="while-editing"
+            style={[styles.search, { backgroundColor: colors.surface, color: colors.text }, comic.frame]}
+          />
+        )}
         {!events && !failed && <ActivityIndicator style={styles.message} color={colors.accent} />}
         {message ? <Text style={[styles.message, { color: colors.muted }]}>{message}</Text> : null}
         <FlatList
-          data={events}
+          data={found}
           keyExtractor={(e) => e.id}
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}
           renderItem={({ item }) => (
             <Pressable
@@ -74,6 +91,7 @@ const styles = StyleSheet.create({
   title: { flex: 1, fontSize: 20, fontWeight: '700' },
   cancel: { fontSize: 16, fontWeight: '600' },
   message: { padding: 24, fontSize: 15, textAlign: 'center' },
+  search: { marginHorizontal: 16, marginBottom: 12, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 12, fontSize: 16 },
   list: { paddingHorizontal: 16, gap: 8 },
   row: { borderRadius: 16, padding: 14, gap: 2 },
   name: { fontSize: 16, fontWeight: '600' },

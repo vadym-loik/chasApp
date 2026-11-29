@@ -46,3 +46,9 @@ export function toEventOptions(events: RawCalendarEvent[]): CalendarEventOption[
   const seen = new Set<string>();
   return options.filter((e) => !seen.has(e.id) && seen.add(e.id));
 }
+
+/** The events whose title has the search text, in any letter case. An empty search gives all events. */
+export function searchEvents(events: CalendarEventOption[], query: string): CalendarEventOption[] {
+  const text = query.trim().toLocaleLowerCase();
+  return text ? events.filter((e) => e.title.toLocaleLowerCase().includes(text)) : events;
+}

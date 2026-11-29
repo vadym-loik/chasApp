@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { eventDay, toEventOptions, type RawCalendarEvent } from './calendar.ts';
+import { eventDay, searchEvents, toEventOptions, type CalendarEventOption, type RawCalendarEvent } from './calendar.ts';
 
 const event = (changes: Partial<RawCalendarEvent>): RawCalendarEvent => ({
   id: '1',
@@ -41,4 +41,17 @@ test('toEventOptions repeats only monthly and yearly events, and skips events wi
     event({ id: 'c', title: '  ' }),
   ]);
   assert.deepEqual(options.map((o) => [o.id, o.repeat]), [['a', 'none'], ['b', 'monthly']]);
+});
+
+test('searchEvents finds the text in the title, in any letter case', () => {
+  const options: CalendarEventOption[] = [
+    { id: 'a', title: 'Mom’s birthday', date: '2027-01-10', repeat: 'yearly' },
+    { id: 'b', title: 'День народження Олі', date: '2027-02-10', repeat: 'yearly' },
+    { id: 'c', title: 'Dentist', date: '2027-03-10', repeat: 'none' },
+  ];
+  assert.deepEqual(searchEvents(options, 'BIRTH').map((o) => o.id), ['a']);
+  assert.deepEqual(searchEvents(options, ' народження ').map((o) => o.id), ['b']);
+  assert.deepEqual(searchEvents(options, 'день').map((o) => o.id), ['b']);
+  assert.deepEqual(searchEvents(options, ''), options);
+  assert.deepEqual(searchEvents(options, 'xyz'), []);
 });
