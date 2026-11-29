@@ -9,7 +9,7 @@ It runs on Android and iOS. Built with React Native, Expo and Expo Router.
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/home.png" width="200" alt="Home screen with the year card and counters" /></td>
+    <td><img src="docs/screenshots/home.png" width="200" alt="Home screen with the year card, a pinned counter and upcoming events" /></td>
     <td><img src="docs/screenshots/swipe.png" width="200" alt="Swipe actions: delete on the right, edit on the left" /></td>
     <td><img src="docs/screenshots/details.png" width="200" alt="Counter details" /></td>
   </tr>
@@ -19,18 +19,28 @@ It runs on Android and iOS. Built with React Native, Expo and Expo Router.
     <td align="center">Counter details</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/new-counter.png" width="200" alt="New counter form: the card with the name and the icon, the colors, and one panel for the date, the repeat and the reminder" /></td>
-    <td><img src="docs/screenshots/calendar.png" width="200" alt="A list of events from the phone calendar" /></td>
+    <td><img src="docs/screenshots/new-counter.png" width="200" alt="New counter form: the card with the name and the icon, the colors, the start date and a reminder that repeats every week" /></td>
+    <td><img src="docs/screenshots/calendar.png" width="200" alt="A list of events from the phone calendar, with a search field" /></td>
     <td><img src="docs/screenshots/settings.png" width="200" alt="Settings" /></td>
   </tr>
   <tr>
-    <td align="center">New counter</td>
+    <td align="center">New counter with a weekly reminder</td>
     <td align="center">Choose an event from the calendar</td>
     <td align="center">Settings</td>
   </tr>
+  <tr>
+    <td><img src="docs/screenshots/spider-home.png" width="200" alt="Home screen in the comic Spider-Verse look" /></td>
+    <td><img src="docs/screenshots/spider-details.png" width="200" alt="Counter details in the Spider-Verse look, dark theme" /></td>
+    <td><img src="docs/screenshots/spider-date.png" width="200" alt="The date dialog in the Spider-Verse look, dark theme" /></td>
+  </tr>
+  <tr>
+    <td align="center">Spider-Verse look</td>
+    <td align="center">Spider-Verse look, dark</td>
+    <td align="center">Date dialog in the app style</td>
+  </tr>
 </table>
 
-<img src="docs/screenshots/widgets.jpg" width="400" alt="Android widgets: a wide year widget and a counter widget" />
+<img src="docs/screenshots/widgets.jpg" width="400" alt="Android widgets: a wide year widget and a counter widget with its progress bar" />
 
 ## Features
 
@@ -48,8 +58,9 @@ It runs on Android and iOS. Built with React Native, Expo and Expo Router.
 - Swipe a counter on the home screen: to the right to edit it, to the left to delete it.
 - Android home screen widgets: the year, and one counter of your choice. Add them from Settings or from the home screen.
   Make a widget wide, and the text moves beside the ring or the number.
-- Native date and time pickers on Android and iOS.
+- Date and time pickers: dialogs in the app style on Android (they follow the look and the theme), the native picker on iOS.
 - Light, dark and system themes, and six accent colors.
+- **Two looks** — the classic look, and a comic Spider-Verse look. Tap the spider button on the home screen to switch.
 - English, Ukrainian and French. The app follows the phone language, or you can choose one in Settings.
 - All data stays on the device (AsyncStorage). The calendar events stay on the device too.
 
