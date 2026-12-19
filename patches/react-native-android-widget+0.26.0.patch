@@ -1,0 +1,29 @@
+diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetSizing.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetSizing.java
+index 425e0e0..6540295 100644
+--- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetSizing.java
++++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetSizing.java
+@@ -31,7 +31,7 @@ public final class RNWidgetSizing {
+         }
+         AppWidgetManager manager = AppWidgetManager.getInstance(context);
+         Point size = selectSize(manager.getAppWidgetOptions(id),
+-            context.getResources().getConfiguration().orientation, Build.VERSION.SDK_INT >= 31);
++            homeOrientation(context), Build.VERSION.SDK_INT >= 31);
+         if (size.x <= 0 || size.y <= 0) {
+             AppWidgetProviderInfo info = manager.getAppWidgetInfo(id);
+             if (info != null) {
+@@ -44,6 +44,15 @@ public final class RNWidgetSizing {
+         return size;
+     }
+ 
++    // Chas patch: a phone home screen does not rotate. The app can get a landscape configuration
++    // (for example, a video in another app) while the widget shows in portrait, and then a wide,
++    // short image is scaled down into the portrait cell. Use portrait on phones; keep the real
++    // orientation on large screens (tablets, foldables), where the home screen rotates.
++    private static int homeOrientation(Context context) {
++        Configuration config = context.getResources().getConfiguration();
++        return config.smallestScreenWidthDp >= 600 ? config.orientation : Configuration.ORIENTATION_PORTRAIT;
++    }
++
+     static boolean updateStoredSize(Context context, int widgetId) {
+         SharedPreferences prefs = storedSizes(context);
+         Point size = getSize(context, widgetId);
